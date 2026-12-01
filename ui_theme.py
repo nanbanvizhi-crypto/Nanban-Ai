@@ -1176,6 +1176,24 @@ MOBILE_CSS = """
   #il-labout textarea { height: 38dvh !important; font-size: 12px !important; }
   #il-jump, #il-nhrow, #il-actionbar { flex-wrap: wrap !important; gap: 8px !important; }
 
+  /* ---------- Dark Lab (🕶️) + FreeLLMAPI ---------- */
+  #dl-hero { padding: 16px 14px !important; border-radius: 18px !important; }
+  #dl-hero h1 { font-size: 1.4rem !important; line-height: 1.2 !important; }
+  #dl-hero p { font-size: .86rem !important; line-height: 1.5 !important; }
+  /* long-label radios stack full-width instead of overflowing the row */
+  #dl-kali-tool .wrap, #dl-term-action .wrap { flex-direction: column !important; align-items: stretch !important;
+    flex-wrap: wrap !important; gap: 6px !important; }
+  #dl-kali-tool .wrap label, #dl-term-action .wrap label { flex: 1 1 100% !important; width: 100% !important;
+    min-height: 44px; box-sizing: border-box; white-space: normal !important; overflow-wrap: anywhere; }
+  #dl-kali-btns, #dl-term-btns { flex-wrap: wrap !important; gap: 8px !important; }
+  #dl-kali-btns > *, #dl-term-btns > * { flex: 1 1 100% !important; min-width: 0 !important; }
+  #dl-kali-btns .dl-run, #dl-term-btns .dl-run { order: -1 !important; }
+  #dl-term textarea, #dl-oterm textarea { height: 44dvh !important; font-size: 12px !important; }
+  .dl-safe, .dl-ai, .dl-ai * { overflow-wrap: anywhere; }
+  .dl-ai pre, .dl-safe code { max-width: 100% !important; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  #fla-btns { flex-wrap: wrap !important; gap: 8px !important; }
+  #fla-btns > *, #fla-btns button { flex: 1 1 44% !important; min-width: 0 !important; min-height: 42px !important; }
+
   /* ---------- lessons / learn ---------- */
   #lesson-reader h1 { font-size: 1.25rem !important; }
   #lesson-reader { font-size: 15px; line-height: 1.65; }

@@ -45,6 +45,11 @@ PROVIDERS = {
     "🆓 OpenRouter — free models only": {
         "backend": "hosted", "base": "https://openrouter.ai/api/v1",
         "model": "meta-llama/llama-3.3-70b-instruct:free"},
+    # ---- FreeLLMAPI (self-hosted router — 80+ free providers behind one local endpoint) ----
+    # Start the router in Admin → 🆓 FreeLLMAPI, paste its unified `freellmapi-…` key here,
+    # then press "List models" to pull EVERY model it exposes. `auto` lets the router pick.
+    "🆓 FreeLLMAPI — 1000+ free models (self-hosted, auto-route)": {
+        "backend": "hosted", "base": "http://localhost:3001/v1", "model": "auto"},
     # ---- NVIDIA (build.nvidia.com — free nvapi- key, top models, OpenAI-compatible) ----
     # Base URL for all: https://integrate.api.nvidia.com/v1 . Get a free key at build.nvidia.com.
     # If a model id ever changes, Nanban auto-switches to a working one on your key.

@@ -433,6 +433,40 @@ def build() -> None:
         save_btn.click(_save_settings, [provider, model_box, key_box, base_box], settings_status)
         list_btn.click(_list_models, [provider, key_box, base_box], settings_status)
 
+    # ---- FreeLLMAPI: self-hosted router → 80+ free providers / 1000+ models into Nanban ----
+    import freellmapi as fla
+    with gr.Accordion("🆓 FreeLLMAPI — 1000+ free models (self-hosted router)", open=False, elem_classes=["admin-acc"]):
+        gr.Markdown(
+            "Runs the open-source **FreeLLMAPI** router on this PC and mingles 80+ free providers "
+            "(Google, Groq, Cerebras, Mistral, OpenRouter, NVIDIA, Z.ai, Cohere…) into Nanban's model list.\n\n"
+            "**Steps:** ① **Install** (Docker image pull if Docker Desktop is running, else a Node build) → "
+            "② **Start** → ③ **Open dashboard**, add your own free provider keys there and copy the unified "
+            "`freellmapi-…` key → ④ above in 🧠 *AI model & settings* pick **🆓 FreeLLMAPI**, paste that key, "
+            "press **Show my available models**. Personal use only — the router stays on localhost.")
+        fla_status = gr.Markdown("_Press **↻ Status** to check the router._")
+        with gr.Row(elem_id="fla-btns"):
+            fla_install = gr.Button("⬇️ Install / Update", variant="primary", size="sm")
+            fla_start = gr.Button("▶ Start", variant="secondary", size="sm")
+            fla_stop = gr.Button("■ Stop", size="sm")
+            fla_refresh = gr.Button("↻ Status", size="sm")
+            fla_dash = gr.Button("🌐 Open dashboard", size="sm")
+        fla_log = gr.Markdown()
+
+        def _fla_install():
+            _ok, msg = fla.install_background()
+            return fla.status_line(), msg
+        def _fla_start():
+            _ok, msg = fla.start()
+            return fla.status_line(), msg
+        def _fla_refresh():
+            return fla.status_line(), "```\n" + (fla.install_status() or "") + "\n```"
+
+        fla_install.click(_fla_install, None, [fla_status, fla_log])
+        fla_start.click(_fla_start, None, [fla_status, fla_log])
+        fla_stop.click(lambda: (fla.status_line(), fla.stop()), None, [fla_status, fla_log])
+        fla_refresh.click(_fla_refresh, None, [fla_status, fla_log])
+        fla_dash.click(None, None, None, js=f"() => window.open('{fla.DASHBOARD}', '_blank')")
+
     # ---- One-button update ----
     with gr.Accordion("⬆️ Update Nanban", open=False, elem_classes=["admin-acc"]):
         gr.Markdown(f"Version: `{st.current_version()}`. One click pulls the latest version and updates everything.")

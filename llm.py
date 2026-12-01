@@ -164,6 +164,11 @@ def warmup() -> None:
                 OpenAI(base_url=base, api_key=key, max_retries=0, timeout=_get_timeout()).models.list()
         except Exception:
             pass
+        try:                                   # warm the tool path: the first tool call lazily imports
+            import tools                        # ollama's converter from the HDD (~15s cold) — do it now
+            _tools_to_openai([tools.calculate])
+        except Exception:
+            pass
     except Exception:
         pass
 
@@ -444,7 +449,26 @@ def chat(messages, tools=None, options=None):
         import local_runtime
         yield from local_runtime.chat(messages, tools, options)
         return
-    yield from _ollama_chat(messages, tools, options)
+    # local (Ollama). If the Ollama *server* is not running, fall back to the bundled
+    # portable model so the app still answers with NO external service — provided a
+    # portable model is available. Otherwise surface the original Ollama error.
+    produced = {"any": False}
+    try:
+        for chunk in _ollama_chat(messages, tools, options):
+            produced["any"] = True
+            yield chunk
+        return
+    except Exception:
+        if produced["any"]:
+            raise
+        try:
+            import local_runtime
+            if local_runtime.available_model() is not None:
+                yield from local_runtime.chat(messages, tools, options)
+                return
+        except Exception:
+            pass
+        raise
 
 
 # model ids that aren't text-chat models (audio, embeddings, safety, etc.)

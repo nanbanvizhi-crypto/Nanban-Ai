@@ -80,12 +80,12 @@ def _kali_analyze(tool_key, target, transcript):
 
 
 def _build_kali_tools():
-    tool = gr.Radio(_KALI_CHOICES, value="intel", label="Tool")
+    tool = gr.Radio(_KALI_CHOICES, value="intel", label="Tool", elem_id="dl-kali-tool")
     target = gr.Textbox(label=dlt.TOOLS["intel"]["tlabel"],
                         placeholder=dlt.TOOLS["intel"]["ph"], lines=1)
     authok = gr.Checkbox(False, label="🎯 I have WRITTEN authorization to test this target",
                          visible=False)
-    with gr.Row():
+    with gr.Row(elem_id="dl-kali-btns"):
         run_btn = gr.Button("▶ Run on Kali", variant="primary", elem_classes="dl-run", scale=2)
         clear_btn = gr.Button("Clear", scale=1)
     term = gr.Textbox(label="Live terminal (real Kali)", lines=16, elem_id="dl-term", interactive=False)
@@ -124,10 +124,10 @@ def _term_analyze(action_key, arg, transcript):
 def _build_terminal():
     gr.Markdown("#### 🧅 dark-osint — Tor terminal browser\n"
                 "_Everything routes through the real Tor network. No JavaScript, session-only cookies._")
-    action = gr.Radio(_TERM_CHOICES, value="search", label="Action")
+    action = gr.Radio(_TERM_CHOICES, value="search", label="Action", elem_id="dl-term-action")
     arg = gr.Textbox(label=dlt.TERMINAL_ACTIONS["search"]["tlabel"],
                      placeholder=dlt.TERMINAL_ACTIONS["search"]["ph"], lines=1)
-    with gr.Row():
+    with gr.Row(elem_id="dl-term-btns"):
         run_btn = gr.Button("▶ Run over Tor", variant="primary", elem_classes="dl-run", scale=2)
         clear_btn = gr.Button("Clear", scale=1)
     out = gr.Textbox(label="Tor terminal (real Kali)", lines=16, elem_id="dl-oterm", interactive=False)

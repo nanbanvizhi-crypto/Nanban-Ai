@@ -195,6 +195,34 @@ def connect_kali_background() -> None:
         pass
 
 
+def warm_kali_stack_background() -> None:
+    """Make the 'needs-external' features ready without any manual setup: if WSL+Kali is
+    here, keep it alive, start SSH (live-exec) and Tor (dark-osint / Dark Lab Terminal),
+    and ensure the Kali Kit + Tor-browser tools are installed. All idempotent and in the
+    background, so it never blocks the app and never re-installs what's already there."""
+    def run():
+        try:
+            import kali_desktop as kd
+            if not kd.available():
+                return
+            kd._hold_kali_alive()                       # keep the distro up + start sshd
+            kd._wsl("systemctl start tor 2>/dev/null || service tor start 2>/dev/null || true", timeout=40)
+            try:
+                import dark_lab_tools as dlt
+                if not dlt.installed():
+                    for _ in dlt.ensure_kit():
+                        pass
+                if not dlt.dark_osint_installed():
+                    for _ in dlt.ensure_dark_osint():
+                        pass
+            except Exception:
+                pass
+            line("   • Kali stack: SSH + Tor + tools ready (Kali, Terminal, Dark Lab live)")
+        except Exception:
+            pass
+    threading.Thread(target=run, daemon=True).start()
+
+
 def open_browser_when_ready(p: int) -> None:
     def run():
         if wait_for_port(p, 90) and getattr(config, "OPEN_BROWSER_ON_START", True):
@@ -236,6 +264,12 @@ def main() -> None:
     # 1. Lab + Kali, in the background (never block the app coming up)
     start_lab_background()
     connect_kali_background()
+    warm_kali_stack_background()             # SSH + Tor + Kali/Dark-Lab tools ready, no manual setup
+    try:                                    # if the FreeLLMAPI router is installed, bring it up quietly
+        import freellmapi
+        freellmapi.start_background()
+    except Exception:
+        pass
 
     # 2. Browser opens itself once the server answers
     open_browser_when_ready(p)
